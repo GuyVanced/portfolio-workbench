@@ -13,7 +13,7 @@
 
   --text-primary: #F2F4F7;
   --text-secondary: #98A2B3;
-  --text-muted: #667085;
+  --text-muted: #8791A3;
 
   --signal-primary: #E5A93B;
   --signal-ok: #22C55E;
@@ -43,11 +43,11 @@
 
   --text-primary: #111317;
   --text-secondary: #475467;
-  --text-muted: #667085;
+  --text-muted: #525D70;
 
-  --signal-primary: #B45309;
+  --signal-primary: #9A3412;
   --signal-ok: #15803D;
-  --signal-warn: #B45309;
+  --signal-warn: #854D0E;
   --signal-err: #DC2626;
 
   --signal-primary-tint: color-mix(in srgb, var(--signal-primary) 12%, transparent);

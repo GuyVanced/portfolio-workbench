@@ -327,26 +327,41 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
 
   const copyEmail = useCallback(async (): Promise<boolean> => {
     const email = portfolioContent.identity.email;
+    let copied = false;
+
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(email);
+        copied = true;
       }
-      dispatch({
-        type: 'LOG_EVENT',
-        source: 'clipboard',
-        action: 'COPY_EMAIL',
-        detail: email,
-      });
-      return true;
     } catch {
-      dispatch({
-        type: 'LOG_EVENT',
-        source: 'clipboard',
-        action: 'COPY_EMAIL_FAIL',
-        detail: email,
-      });
-      return false;
+      copied = false;
     }
+
+    if (!copied && typeof document !== 'undefined') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = email;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    dispatch({
+      type: 'LOG_EVENT',
+      source: 'clipboard',
+      action: copied ? 'COPY_EMAIL' : 'COPY_EMAIL_FAIL',
+      detail: email,
+    });
+    return copied;
   }, []);
 
   const value = useMemo<WorkbenchContextValue>(

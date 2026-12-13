@@ -69,7 +69,7 @@ export function TelemetryHud() {
     <aside
       data-testid="telemetry-hud"
       aria-label="Workbench Telemetry HUD"
-      className="fixed right-3 bottom-3 left-3 sm:left-auto sm:w-[390px] z-50 bg-surface border border-border-strong shadow-lg text-text-primary"
+      className="fixed right-3 bottom-[72px] left-3 sm:left-auto sm:w-[390px] md:bottom-3 z-50 bg-surface border border-border-strong text-text-primary"
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border-subtle bg-elevated">
         <div className="flex items-center gap-2 min-w-0">
@@ -84,7 +84,7 @@ export function TelemetryHud() {
             type="button"
             onClick={toggleWireframe}
             aria-pressed={wireframeMode}
-            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono border transition-colors active:scale-[0.98] cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono border transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] cursor-pointer ${
               wireframeMode
                 ? 'border-signal-primary text-signal-primary bg-canvas'
                 : 'border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-strong bg-surface'
@@ -98,7 +98,7 @@ export function TelemetryHud() {
             type="button"
             onClick={() => setHudOpen(false)}
             aria-label="Close Telemetry HUD"
-            className="inline-flex items-center justify-center w-6 h-6 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-strong bg-surface transition-colors active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center justify-center w-6 h-6 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-strong bg-surface transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>

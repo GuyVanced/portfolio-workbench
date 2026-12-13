@@ -63,7 +63,12 @@ export function SystemsView() {
       />
 
       {/* Responsive Split: DAG Canvas + Node Inspector */}
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.25fr_1fr]">
+      <div
+        id="dag-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`system-tab-${system.slug}`}
+        className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.25fr_1fr]"
+      >
         <div className="min-w-0">
           <ArchitectureDagCanvas
             system={system}

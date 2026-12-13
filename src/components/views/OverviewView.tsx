@@ -47,7 +47,7 @@ export function OverviewView() {
           <button
             type="button"
             onClick={() => setView('systems')}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-mono font-medium bg-signal-primary text-canvas hover:opacity-90 transition-opacity active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-mono font-medium bg-signal-primary text-canvas hover:opacity-90 transition-[transform,opacity] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             <GitBranch className="w-4 h-4" aria-hidden="true" />
             <span>Inspect Systems DAG</span>
@@ -56,7 +56,7 @@ export function OverviewView() {
           <button
             type="button"
             onClick={() => setView('traces')}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-mono border border-border-strong bg-elevated text-text-primary hover:border-signal-primary transition-colors active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-mono border border-border-strong bg-elevated text-text-primary hover:border-signal-primary transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             <Activity className="w-4 h-4 text-signal-primary" aria-hidden="true" />
             <span>Replay Traces</span>
@@ -65,7 +65,7 @@ export function OverviewView() {
           <button
             type="button"
             onClick={() => setView('sandbox')}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-mono border border-border-subtle bg-canvas text-text-primary hover:border-border-strong transition-colors active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-mono border border-border-subtle bg-canvas text-text-primary hover:border-border-strong transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             <Cpu className="w-4 h-4 text-text-secondary" aria-hidden="true" />
             <span>GPU Sandbox</span>
@@ -74,7 +74,7 @@ export function OverviewView() {
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-mono border border-border-subtle bg-canvas text-text-secondary hover:text-text-primary hover:border-border-strong transition-colors active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-mono border border-border-subtle bg-canvas text-text-secondary hover:text-text-primary hover:border-border-strong transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             <Terminal className="w-4 h-4" aria-hidden="true" />
             <span>Open CLI (⌘K)</span>
@@ -174,7 +174,7 @@ export function OverviewView() {
                       selectSystem(sys.slug);
                       setView('systems');
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs border border-border-strong bg-elevated text-text-primary hover:border-signal-primary transition-colors active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs border border-border-strong bg-elevated text-text-primary hover:border-signal-primary transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
                   >
                     <span>Open DAG</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-signal-primary" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function OverviewView() {
                       selectSystem(sys.slug);
                       setView('traces');
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs border border-border-subtle bg-canvas text-text-secondary hover:text-text-primary hover:border-border-strong transition-colors active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs border border-border-subtle bg-canvas text-text-secondary hover:text-text-primary hover:border-border-strong transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
                   >
                     <span>Trace</span>
                   </button>

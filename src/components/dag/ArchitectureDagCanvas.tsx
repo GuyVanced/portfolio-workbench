@@ -26,8 +26,8 @@ interface ComputedEdge {
   isLinear: boolean;
 }
 
-const VIEWBOX_W = 920;
-const VIEWBOX_H = 300;
+const BASE_VIEWBOX_W = 920;
+const BASE_VIEWBOX_H = 300;
 const NODE_W = 178;
 const NODE_H = 92;
 
@@ -37,6 +37,8 @@ function computeDagLayout(
 ): {
   positioned: PositionedNode[];
   computedEdges: ComputedEdge[];
+  viewBoxW: number;
+  viewBoxH: number;
 } {
   const nodeIds = new Set(nodes.map((n) => n.id));
   const inDegree = new Map<string, number>();
@@ -96,10 +98,30 @@ function computeDagLayout(
     columns.set(col, list);
   }
 
-  const numLayers = maxLayer + 1;
-  const padX = numLayers <= 3 ? 56 : 16;
-  const usableW = VIEWBOX_W - 2 * padX - numLayers * NODE_W;
+  const numLayers = Math.max(1, maxLayer + 1);
+  const maxRowCount = Math.max(
+    1,
+    ...Array.from(columns.values()).map((colNodes) => colNodes.length)
+  );
+  const isAllSingleRow = Array.from(columns.values()).every(
+    (colNodes) => colNodes.length === 1
+  );
+
+  const padX = numLayers <= 3 && isAllSingleRow ? 56 : 24;
+  const minGapX = isAllSingleRow ? 84 : 176;
+  const viewBoxW = Math.max(
+    BASE_VIEWBOX_W,
+    padX * 2 + numLayers * NODE_W + Math.max(0, numLayers - 1) * minGapX
+  );
+  const usableW = viewBoxW - 2 * padX - numLayers * NODE_W;
   const gapX = numLayers > 1 ? usableW / (numLayers - 1) : 0;
+
+  const padY = 36;
+  const minGapY = 64;
+  const viewBoxH = Math.max(
+    BASE_VIEWBOX_H,
+    padY * 2 + maxRowCount * NODE_H + Math.max(0, maxRowCount - 1) * minGapY
+  );
 
   const positionedMap = new Map<string, PositionedNode>();
   const positioned: PositionedNode[] = [];
@@ -109,17 +131,16 @@ function computeDagLayout(
     const count = colNodes.length;
     const x =
       numLayers === 1
-        ? (VIEWBOX_W - NODE_W) / 2
+        ? (viewBoxW - NODE_W) / 2
         : padX + col * (NODE_W + gapX);
 
-    const padY = 34;
     const gapY =
-      count > 1 ? (VIEWBOX_H - 2 * padY - count * NODE_H) / (count - 1) : 0;
+      count > 1 ? (viewBoxH - 2 * padY - count * NODE_H) / (count - 1) : 0;
 
     colNodes.forEach((node, row) => {
       const y =
         count === 1
-          ? (VIEWBOX_H - NODE_H) / 2
+          ? (viewBoxH - NODE_H) / 2
           : padY + row * (NODE_H + gapY);
       const item: PositionedNode = { node, col, row, x, y };
       positioned.push(item);
@@ -128,10 +149,6 @@ function computeDagLayout(
   }
 
   positioned.sort((a, b) => (a.col !== b.col ? a.col - b.col : a.row - b.row));
-
-  const isAllSingleRow = Array.from(columns.values()).every(
-    (colNodes) => colNodes.length === 1
-  );
 
   const computedEdges: ComputedEdge[] = [];
   for (const edge of edges) {
@@ -144,12 +161,17 @@ function computeDagLayout(
     const x2 = to.x;
     const y2 = to.y + NODE_H / 2;
 
-    const dx = Math.max(28, (x2 - x1) * 0.5);
+    const dx = Math.max(32, (x2 - x1) * 0.5);
     const path = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 
     const midX = (x1 + x2) / 2;
     const midY = (y1 + y2) / 2;
     const isSameRow = Math.abs(y1 - y2) < 2;
+    const isLinear = isAllSingleRow && isSameRow;
+
+    // Offset branching labels vertically clear of their Bezier curves and nodes
+    const branchLabelY =
+      y2 < y1 - 4 ? midY - 24 : y2 > y1 + 4 ? midY + 24 : midY - 20;
 
     computedEdges.push({
       edge,
@@ -157,13 +179,13 @@ function computeDagLayout(
       to,
       path,
       labelX: midX,
-      labelY: isAllSingleRow && isSameRow ? 74 : midY - 12,
+      labelY: isLinear ? 74 : branchLabelY,
       anchorY: midY,
-      isLinear: isAllSingleRow && isSameRow,
+      isLinear,
     });
   }
 
-  return { positioned, computedEdges };
+  return { positioned, computedEdges, viewBoxW, viewBoxH };
 }
 
 export function ArchitectureDagCanvas({
@@ -173,7 +195,7 @@ export function ArchitectureDagCanvas({
 }: ArchitectureDagCanvasProps) {
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const { positioned, computedEdges } = useMemo(
+  const { positioned, computedEdges, viewBoxW, viewBoxH } = useMemo(
     () => computeDagLayout(system.dag.nodes, system.dag.edges),
     [system.dag.nodes, system.dag.edges]
   );
@@ -240,7 +262,7 @@ export function ArchitectureDagCanvas({
 
       <div className="w-full overflow-hidden rounded border border-border-subtle bg-canvas">
         <svg
-          viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
+          viewBox={`0 0 ${viewBoxW} ${viewBoxH}`}
           className="block h-auto w-full select-none"
           role="region"
           aria-label={`${system.name} architecture graph`}
@@ -284,8 +306,8 @@ export function ArchitectureDagCanvas({
           </defs>
 
           <rect
-            width={VIEWBOX_W}
-            height={VIEWBOX_H}
+            width={viewBoxW}
+            height={viewBoxH}
             fill={`url(#dag-grid-${system.slug})`}
           />
 
@@ -295,7 +317,7 @@ export function ArchitectureDagCanvas({
               selectedNodeId === item.edge.from ||
               selectedNodeId === item.edge.to;
             const labelText = item.edge.label;
-            const pillW = Math.max(74, labelText.length * 6.4 + 14);
+            const pillW = Math.max(72, labelText.length * 6.1 + 16);
 
             return (
               <g key={`${item.edge.from}-${item.edge.to}`}>
@@ -394,7 +416,7 @@ export function ArchitectureDagCanvas({
                   aria-pressed={isSelected}
                   onClick={() => onSelectNode(item.node.id)}
                   onKeyDown={(e) => handleNodeKeyDown(e, idx, item.node.id)}
-                  className={`flex h-full w-full flex-col justify-between rounded-md border p-2.5 text-left transition-colors active:scale-[0.98] ${
+                  className={`flex h-full w-full flex-col justify-between rounded-md border p-2.5 text-left transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] ${
                     isSelected
                       ? 'border-signal-primary bg-elevated text-text-primary'
                       : 'border-border-strong bg-surface text-text-primary hover:border-signal-primary'

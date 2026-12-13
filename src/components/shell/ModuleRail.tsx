@@ -51,7 +51,7 @@ export function ModuleRail() {
               onClick={() => setView(item.id)}
               data-testid={`nav-${item.id}`}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-sm transition-colors duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary ${
+              className={`relative flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-sm transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary ${
                 isActive
                   ? 'text-text-primary'
                   : 'text-text-secondary hover:bg-elevated/60 hover:text-text-primary'
@@ -87,7 +87,7 @@ export function ModuleRail() {
       </nav>
 
       <div className="border-t border-border-subtle px-4 py-3 font-mono text-xs text-text-muted">
-        <div className="truncate text-text-secondary">
+        <div className="leading-snug text-text-secondary break-words">
           {portfolioContent.identity.location}
         </div>
         <div className="mt-0.5 tabular-nums">

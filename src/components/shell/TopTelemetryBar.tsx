@@ -67,7 +67,7 @@ export function TopTelemetryBar() {
           onClick={toggleCommandPalette}
           aria-label="Open command palette"
           data-testid="cmdk-trigger"
-          className="inline-flex h-7 items-center gap-1.5 rounded border border-border-subtle bg-elevated px-2 font-mono text-xs text-text-secondary transition-colors duration-150 hover:border-border-strong hover:text-text-primary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary"
+          className="inline-flex h-7 items-center gap-1.5 rounded border border-border-subtle bg-elevated px-2 font-mono text-xs text-text-secondary transition-[transform,color,background-color,border-color] duration-100 ease-out hover:border-border-strong hover:text-text-primary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary"
         >
           <Command size={12} aria-hidden="true" />
           <span>K</span>
@@ -83,7 +83,7 @@ export function TopTelemetryBar() {
             theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
           }
           data-testid="theme-toggle"
-          className="inline-flex h-7 w-7 items-center justify-center rounded border border-border-subtle bg-elevated text-text-secondary transition-colors duration-150 hover:border-border-strong hover:text-text-primary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary"
+          className="inline-flex h-7 w-7 items-center justify-center rounded border border-border-subtle bg-elevated text-text-secondary transition-[transform,color,background-color,border-color] duration-100 ease-out hover:border-border-strong hover:text-text-primary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary"
         >
           {theme === 'dark' ? (
             <Sun size={14} aria-hidden="true" />
@@ -98,7 +98,7 @@ export function TopTelemetryBar() {
           aria-pressed={hudOpen}
           aria-label="Toggle telemetry HUD"
           data-testid="hud-toggle"
-          className={`inline-flex h-7 items-center gap-1.5 rounded border px-2 font-mono text-xs transition-colors duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary ${
+          className={`inline-flex h-7 items-center gap-1.5 rounded border px-2 font-mono text-xs transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary ${
             hudOpen
               ? 'border-signal-primary bg-elevated text-signal-primary'
               : 'border-border-subtle bg-elevated text-text-secondary hover:border-border-strong hover:text-text-primary'

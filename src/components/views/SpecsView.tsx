@@ -4,10 +4,14 @@ import { portfolioContent } from '../../data/content';
 import { useWorkbench } from '../../state/workbenchStore';
 
 export function SpecsView() {
-  const { copyEmail } = useWorkbench();
+  const { copyEmail, logEvent } = useWorkbench();
   const { skills, education, certifications, identity } = portfolioContent;
   const [copied, setCopied] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<string | null>(null);
+  const [resumeNotice, setResumeNotice] = useState<string | null>(null);
+  const [checkingResume, setCheckingResume] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const resumeUrl = identity.resumeUrl.trim();
 
   useEffect(() => {
     return () => {
@@ -21,12 +25,45 @@ export function SpecsView() {
     const ok = await copyEmail();
     if (ok) {
       setCopied(true);
+      setEmailStatus(null);
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
       timerRef.current = window.setTimeout(() => {
         setCopied(false);
       }, 2000);
+    } else {
+      setCopied(false);
+      setEmailStatus(`Clipboard blocked — copy directly: ${identity.email}`);
+    }
+  };
+
+  const handleResumeDownload = async () => {
+    if (!resumeUrl || checkingResume) return;
+    setCheckingResume(true);
+    setResumeNotice(null);
+
+    try {
+      const res = await fetch(resumeUrl, { method: 'HEAD' });
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (!res.ok || contentType.includes('text/html')) {
+        setResumeNotice('Resume PDF is not bundled in this build yet.');
+        logEvent('specs', 'RESUME_UNAVAILABLE', resumeUrl);
+        return;
+      }
+
+      const anchor = document.createElement('a');
+      anchor.href = resumeUrl;
+      anchor.download = resumeUrl.split('/').pop() || 'resume.pdf';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      logEvent('specs', 'RESUME_DOWNLOAD', resumeUrl);
+    } catch {
+      setResumeNotice('Unable to verify resume PDF asset.');
+      logEvent('specs', 'RESUME_ERR', resumeUrl);
+    } finally {
+      setCheckingResume(false);
     }
   };
 
@@ -51,7 +88,7 @@ export function SpecsView() {
           <button
             type="button"
             onClick={handleCopyEmail}
-            className="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs border border-border-strong bg-elevated text-text-primary hover:border-signal-primary transition-colors active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs border border-border-strong bg-elevated text-text-primary hover:border-signal-primary transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             {copied ? (
               <>
@@ -66,14 +103,19 @@ export function SpecsView() {
             )}
           </button>
 
-          <a
-            href={identity.resumeUrl}
-            download
-            className="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs border border-border-subtle bg-canvas text-text-primary hover:border-border-strong transition-colors active:scale-[0.98]"
-          >
-            <Download className="w-3.5 h-3.5 text-signal-primary" aria-hidden="true" />
-            <span>Download Resume (PDF)</span>
-          </a>
+          {resumeUrl && (
+            <button
+              type="button"
+              onClick={() => void handleResumeDownload()}
+              disabled={checkingResume}
+              className="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs border border-border-subtle bg-canvas text-text-primary hover:border-border-strong transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-signal-primary" aria-hidden="true" />
+              <span>
+                {checkingResume ? 'Checking PDF...' : 'Download Resume (PDF)'}
+              </span>
+            </button>
+          )}
 
           {identity.links.map((link) => (
             <a
@@ -81,13 +123,22 @@ export function SpecsView() {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs border border-border-subtle bg-canvas text-text-secondary hover:text-text-primary hover:border-border-strong transition-colors active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs border border-border-subtle bg-canvas text-text-secondary hover:text-text-primary hover:border-border-strong transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98]"
             >
               <span>{link.label}</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           ))}
         </div>
+
+        {(resumeNotice || emailStatus) && (
+          <p
+            role="status"
+            className="font-mono text-xs text-signal-warn"
+          >
+            {resumeNotice ?? emailStatus}
+          </p>
+        )}
       </section>
 
       {/* Skills Matrix (all 7 groups) */}

@@ -43,7 +43,7 @@ export function MobileDock() {
             onClick={() => setView(item.id)}
             data-testid={`mobile-nav-${item.id}`}
             aria-current={isActive ? 'page' : undefined}
-            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 transition-colors duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary ${
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary ${
               isActive
                 ? 'text-signal-primary'
                 : 'text-text-secondary hover:text-text-primary'

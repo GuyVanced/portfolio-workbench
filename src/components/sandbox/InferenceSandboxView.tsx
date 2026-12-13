@@ -10,6 +10,10 @@ import {
 } from './simulatorMath';
 import { TelemetrySparkline } from './TelemetrySparkline';
 
+function formatControlValue(value: number, unit: string): string {
+  return unit.startsWith('-') ? `${value}${unit}` : `${value} ${unit}`;
+}
+
 function getInitialParams(): SimulatorParams {
   const map: Record<SandboxControlId, number> = {
     sttChunkMs: 140,
@@ -63,7 +67,9 @@ export function InferenceSandboxView() {
       {/* Header */}
       <div className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-text-primary">{title}</h2>
+          <h1 className="text-lg sm:text-xl font-semibold text-text-primary">
+            {title}
+          </h1>
           <p className="mt-1 text-sm text-text-secondary max-w-2xl">
             {description}
           </p>
@@ -72,7 +78,7 @@ export function InferenceSandboxView() {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-border-strong bg-elevated px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:border-signal-primary active:scale-[0.98]"
+          className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-border-strong bg-elevated px-3 py-1.5 text-xs font-medium text-text-primary transition-[transform,color,background-color,border-color] duration-100 ease-out hover:border-signal-primary active:scale-[0.98]"
         >
           <RotateCcw className="h-3.5 w-3.5 text-signal-primary" />
           <span>Reset Defaults</span>
@@ -156,13 +162,13 @@ export function InferenceSandboxView() {
                             Math.max(ctrl.min, current - ctrl.step)
                           )
                         }
-                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-border-subtle bg-elevated text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary disabled:opacity-40 active:scale-[0.98]"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-border-subtle bg-elevated text-text-secondary transition-[transform,color,background-color,border-color] duration-100 ease-out hover:border-border-strong hover:text-text-primary disabled:opacity-40 active:scale-[0.98]"
                       >
                         <Minus className="h-3 w-3" />
                       </button>
 
                       <span className="min-w-[68px] text-center font-mono text-xs font-semibold text-signal-primary tabular-nums">
-                        {current} {ctrl.unit}
+                        {formatControlValue(current, ctrl.unit)}
                       </span>
 
                       <button
@@ -175,7 +181,7 @@ export function InferenceSandboxView() {
                             Math.min(ctrl.max, current + ctrl.step)
                           )
                         }
-                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-border-subtle bg-elevated text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary disabled:opacity-40 active:scale-[0.98]"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-border-subtle bg-elevated text-text-secondary transition-[transform,color,background-color,border-color] duration-100 ease-out hover:border-border-strong hover:text-text-primary disabled:opacity-40 active:scale-[0.98]"
                       >
                         <Plus className="h-3 w-3" />
                       </button>
@@ -196,15 +202,11 @@ export function InferenceSandboxView() {
                   />
 
                   <div className="flex justify-between font-mono text-[11px] text-text-muted tabular-nums">
+                    <span>{formatControlValue(ctrl.min, ctrl.unit)}</span>
                     <span>
-                      {ctrl.min} {ctrl.unit}
+                      default: {formatControlValue(ctrl.default, ctrl.unit)}
                     </span>
-                    <span>
-                      default: {ctrl.default} {ctrl.unit}
-                    </span>
-                    <span>
-                      {ctrl.max} {ctrl.unit}
-                    </span>
+                    <span>{formatControlValue(ctrl.max, ctrl.unit)}</span>
                   </div>
                 </div>
               );
@@ -232,22 +234,22 @@ export function InferenceSandboxView() {
             >
               <div
                 style={{ width: `${sttPct}%` }}
-                className="h-full bg-signal-primary/70 transition-[width] duration-150"
+                className="h-full bg-signal-primary/70"
                 title={`STT VAD: ${params.sttChunkMs} ms`}
               />
               <div
                 style={{ width: `${ragPct}%` }}
-                className="h-full bg-signal-warn/70 border-l border-canvas transition-[width] duration-150"
+                className="h-full bg-signal-warn/70 border-l border-canvas"
                 title={`RAG: ${metrics.ragMs} ms`}
               />
               <div
                 style={{ width: `${llmPct}%` }}
-                className="h-full bg-signal-ok/70 border-l border-canvas transition-[width] duration-150"
+                className="h-full bg-signal-ok/70 border-l border-canvas"
                 title={`LLM TTFT: ${metrics.llmTtftMs} ms`}
               />
               <div
                 style={{ width: `${ttsPct}%` }}
-                className="h-full bg-text-secondary/50 border-l border-canvas transition-[width] duration-150"
+                className="h-full bg-text-secondary/50 border-l border-canvas"
                 title={`TTS: ${metrics.ttsFirstChunkMs} ms`}
               />
             </div>
@@ -327,8 +329,10 @@ export function InferenceSandboxView() {
             </div>
             <div className="h-2 w-full overflow-hidden rounded bg-canvas border border-border-subtle">
               <div
-                style={{ width: `${metrics.vramBudgetPct}%` }}
-                className={`h-full transition-[width] duration-150 ${
+                style={{
+                  transform: `scaleX(${metrics.vramBudgetPct / 100})`,
+                }}
+                className={`h-full w-full origin-left transition-transform duration-150 ease-out ${
                   metrics.vramBudgetPct > 80
                     ? 'bg-signal-warn'
                     : 'bg-signal-ok'

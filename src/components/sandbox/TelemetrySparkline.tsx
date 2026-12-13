@@ -31,7 +31,7 @@ function buildPolylinePoints(
       const x =
         values.length === 1
           ? PAD_X + innerW
-          : PAD_X + (idx / (MAX_SAMPLES - 1)) * innerW;
+          : PAD_X + (idx / Math.max(values.length - 1, 1)) * innerW;
       const normalized = (val - minVal) / range;
       const y = PAD_Y + innerH - normalized * innerH;
       return `${x.toFixed(1)},${y.toFixed(1)}`;

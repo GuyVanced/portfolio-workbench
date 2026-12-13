@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { ArrowDown } from 'lucide-react';
-import type { SystemEntry } from '../../data/types';
+import type { DagEdge, DagNode, SystemEntry } from '../../data/types';
 
 interface MobilePipelineFallbackProps {
   system: SystemEntry;
@@ -7,12 +8,63 @@ interface MobilePipelineFallbackProps {
   onSelectNode: (nodeId: string) => void;
 }
 
+function getTopologicalNodes(nodes: DagNode[], edges: DagEdge[]): DagNode[] {
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+  const inDegree = new Map<string, number>();
+  const adj = new Map<string, string[]>();
+
+  for (const n of nodes) {
+    inDegree.set(n.id, 0);
+    adj.set(n.id, []);
+  }
+
+  for (const e of edges) {
+    if (!nodeById.has(e.from) || !nodeById.has(e.to)) continue;
+    adj.get(e.from)?.push(e.to);
+    inDegree.set(e.to, (inDegree.get(e.to) ?? 0) + 1);
+  }
+
+  const queue: string[] = [];
+  for (const n of nodes) {
+    if ((inDegree.get(n.id) ?? 0) === 0) queue.push(n.id);
+  }
+
+  const ordered: DagNode[] = [];
+  const seen = new Set<string>();
+  while (queue.length > 0) {
+    const id = queue.shift();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const node = nodeById.get(id);
+    if (node) ordered.push(node);
+    for (const next of adj.get(id) ?? []) {
+      const deg = (inDegree.get(next) ?? 1) - 1;
+      inDegree.set(next, deg);
+      if (deg === 0) queue.push(next);
+    }
+  }
+
+  for (const n of nodes) {
+    if (!seen.has(n.id)) ordered.push(n);
+  }
+
+  return ordered;
+}
+
 export function MobilePipelineFallback({
   system,
   selectedNodeId,
   onSelectNode,
 }: MobilePipelineFallbackProps) {
-  const nodeById = new Map(system.dag.nodes.map((n) => [n.id, n]));
+  const nodeById = useMemo(
+    () => new Map(system.dag.nodes.map((n) => [n.id, n])),
+    [system.dag.nodes]
+  );
+
+  const orderedNodes = useMemo(
+    () => getTopologicalNodes(system.dag.nodes, system.dag.edges),
+    [system.dag.nodes, system.dag.edges]
+  );
 
   return (
     <div className="block md:hidden rounded-md border border-border-subtle bg-surface p-3">
@@ -21,12 +73,12 @@ export function MobilePipelineFallback({
           <span className="text-signal-primary">{system.code}</span> PIPELINE
         </span>
         <span className="tabular-nums text-text-muted">
-          {system.dag.nodes.length} stages
+          {orderedNodes.length} stages
         </span>
       </div>
 
       <div className="flex flex-col gap-2">
-        {system.dag.nodes.map((node, index) => {
+        {orderedNodes.map((node, index) => {
           const isSelected = selectedNodeId === node.id;
           const incomingEdges = system.dag.edges.filter(
             (e) => e.to === node.id
@@ -62,7 +114,7 @@ export function MobilePipelineFallback({
                 data-testid={`mobile-dag-node-${node.id}`}
                 aria-pressed={isSelected}
                 onClick={() => onSelectNode(node.id)}
-                className={`flex w-full min-w-0 flex-col gap-1.5 rounded-md border p-3 text-left transition-colors active:scale-[0.98] ${
+                className={`flex w-full min-w-0 flex-col gap-1.5 rounded-md border p-3 text-left transition-[transform,color,background-color,border-color] duration-100 ease-out active:scale-[0.98] ${
                   isSelected
                     ? 'border-signal-primary bg-elevated text-text-primary'
                     : 'border-border-subtle bg-canvas text-text-primary hover:border-border-strong'

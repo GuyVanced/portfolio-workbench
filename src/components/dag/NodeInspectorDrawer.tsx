@@ -141,7 +141,7 @@ export function NodeInspectorDrawer({
         <button
           type="button"
           onClick={onReplayTrace}
-          className="inline-flex items-center gap-2 rounded-md bg-signal-primary px-3.5 py-2 font-mono text-xs font-semibold text-canvas transition-opacity hover:opacity-90 active:scale-[0.98]"
+          className="inline-flex items-center gap-2 rounded-md bg-signal-primary px-3.5 py-2 font-mono text-xs font-semibold text-canvas transition-[transform,opacity] duration-100 ease-out hover:opacity-90 active:scale-[0.98]"
         >
           <Activity className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Replay Execution Trace</span>
@@ -152,7 +152,7 @@ export function NodeInspectorDrawer({
             href={system.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-elevated px-3 py-2 font-mono text-xs text-text-primary transition-colors hover:border-signal-primary active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-elevated px-3 py-2 font-mono text-xs text-text-primary transition-[transform,color,background-color,border-color] duration-100 ease-out hover:border-signal-primary active:scale-[0.98]"
           >
             <span>Source</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function NodeInspectorDrawer({
             href={system.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-elevated px-3 py-2 font-mono text-xs text-text-primary transition-colors hover:border-signal-primary active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-elevated px-3 py-2 font-mono text-xs text-text-primary transition-[transform,color,background-color,border-color] duration-100 ease-out hover:border-signal-primary active:scale-[0.98]"
           >
             <span>Live Demo</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

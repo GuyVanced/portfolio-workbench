@@ -77,7 +77,6 @@ export async function parseAndRunCli(
 
   if (lower === 'sandbox') {
     actions.setView('sandbox');
-    actions.logEvent('cli', 'SANDBOX', 'Opened GPU Sandbox');
     return {
       ok: true,
       message: 'Switched to GPU Sandbox.',
@@ -87,7 +86,6 @@ export async function parseAndRunCli(
 
   if (lower === 'hud toggle') {
     actions.toggleHud();
-    actions.logEvent('cli', 'HUD_TOGGLE', 'Toggled Telemetry HUD');
     return {
       ok: true,
       message: 'Toggled Telemetry HUD.',
@@ -98,7 +96,6 @@ export async function parseAndRunCli(
   if (lower === 'theme toggle') {
     const nextTheme = actions.theme === 'dark' ? 'light' : 'dark';
     actions.toggleTheme();
-    actions.logEvent('cli', 'THEME_TOGGLE', `Switched theme -> ${nextTheme}`);
     return {
       ok: true,
       message: `Switched theme to ${nextTheme}.`,
@@ -108,18 +105,11 @@ export async function parseAndRunCli(
 
   if (lower === 'copy email') {
     const copied = await actions.copyEmail();
-    actions.logEvent(
-      'cli',
-      'COPY_EMAIL',
-      copied
-        ? `Copied ${portfolioContent.identity.email}`
-        : 'Clipboard write unavailable'
-    );
     return {
       ok: copied,
       message: copied
         ? `Copied ${portfolioContent.identity.email} to clipboard.`
-        : `Email: ${portfolioContent.identity.email}`,
+        : `Clipboard unavailable. Email: ${portfolioContent.identity.email}`,
       closePalette: false,
     };
   }
@@ -146,7 +136,6 @@ export async function parseAndRunCli(
     }
     actions.selectSystem(sys.slug);
     actions.setView('systems');
-    actions.logEvent('cli', 'OPEN', `${sys.code} (${sys.slug})`);
     return {
       ok: true,
       message: `Opened ${sys.code} DAG.`,
@@ -176,7 +165,6 @@ export async function parseAndRunCli(
     }
     actions.selectSystem(sys.slug);
     actions.setView('traces');
-    actions.logEvent('cli', 'TRACE', `${sys.code} (${sys.slug})`);
     return {
       ok: true,
       message: `Opened trace replay for ${sys.code}.`,

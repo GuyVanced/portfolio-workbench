@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { Command } from 'cmdk';
 import {
   Activity,
@@ -52,6 +58,9 @@ export function CommandPalette() {
 
   const [search, setSearch] = useState('');
   const [cliResult, setCliResult] = useState<CliExecutionResult | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
   const closePalette = useCallback(() => {
     setSearch('');
@@ -60,10 +69,52 @@ export function CommandPalette() {
   }, [setCommandPaletteOpen]);
 
   useEffect(() => {
-    if (!commandPaletteOpen) {
+    if (commandPaletteOpen && !wasOpenRef.current) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+    } else if (!commandPaletteOpen && wasOpenRef.current) {
       setSearch('');
       setCliResult(null);
+      const target = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (target && target.isConnected) {
+        requestAnimationFrame(() => target.focus());
+      }
     }
+    wasOpenRef.current = commandPaletteOpen;
+  }, [commandPaletteOpen]);
+
+  useEffect(() => {
+    if (!commandPaletteOpen) return;
+
+    const handleDialogKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const focusables = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey) {
+        if (active === first || !dialogRef.current.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialogRef.current.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleDialogKeyDown, true);
+    return () => window.removeEventListener('keydown', handleDialogKeyDown, true);
   }, [commandPaletteOpen]);
 
   const executeCli = useCallback(
@@ -103,6 +154,7 @@ export function CommandPalette() {
 
     if (e.key === 'Enter' && isCliCommandInput(search)) {
       e.preventDefault();
+      e.stopPropagation();
       void executeCli(search);
     }
   };
@@ -113,6 +165,7 @@ export function CommandPalette() {
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Workbench command palette"
@@ -126,7 +179,7 @@ export function CommandPalette() {
     >
       <Command
         label="Workbench command palette"
-        className="w-full max-w-[640px] overflow-hidden rounded-lg border border-border-strong bg-surface shadow-2xl"
+        className="w-full max-w-[640px] overflow-hidden rounded-lg border border-border-strong bg-surface"
       >
         <div className="flex items-center gap-2.5 border-b border-border-subtle px-3.5">
           <Terminal
@@ -149,7 +202,7 @@ export function CommandPalette() {
             type="button"
             onClick={closePalette}
             aria-label="Close command palette"
-            className="inline-flex h-7 items-center gap-1 rounded border border-border-subtle bg-elevated px-2 font-mono text-[11px] text-text-secondary transition-colors duration-150 hover:border-border-strong hover:text-text-primary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary"
+            className="inline-flex h-7 items-center gap-1 rounded border border-border-subtle bg-elevated px-2 font-mono text-[11px] text-text-secondary transition-[transform,color,background-color,border-color] duration-100 ease-out hover:border-border-strong hover:text-text-primary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal-primary"
           >
             <X size={12} aria-hidden="true" />
             <span>ESC</span>
@@ -190,7 +243,7 @@ export function CommandPalette() {
 
         <Command.List className="max-h-[360px] overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-center font-mono text-xs text-text-muted">
-            No matching items. Press Enter to run a CLI command or type &quot;help&quot;.
+            No matching items. Type &quot;help&quot; for CLI commands (open &lt;slug&gt;, trace &lt;slug&gt;, sandbox, hud toggle, theme toggle, copy email).
           </Command.Empty>
 
           <Command.Group
@@ -205,7 +258,6 @@ export function CommandPalette() {
                   value={`nav ${item.label} ${item.id} ${item.keywords}`}
                   onSelect={() => {
                     setView(item.id);
-                    logEvent('cmdk', 'NAV', `Switched module -> ${item.id}`);
                     closePalette();
                   }}
                   className="flex cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-sm text-text-secondary data-[selected=true]:bg-elevated data-[selected=true]:text-text-primary"
@@ -237,7 +289,6 @@ export function CommandPalette() {
                 onSelect={() => {
                   selectSystem(sys.slug);
                   setView('systems');
-                  logEvent('cmdk', 'OPEN_DAG', `${sys.code} (${sys.slug})`);
                   closePalette();
                 }}
                 className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm text-text-secondary data-[selected=true]:bg-elevated data-[selected=true]:text-text-primary"
@@ -266,7 +317,6 @@ export function CommandPalette() {
                 onSelect={() => {
                   selectSystem(sys.slug);
                   setView('traces');
-                  logEvent('cmdk', 'TRACE_REPLAY', `${sys.code} (${sys.slug})`);
                   closePalette();
                 }}
                 className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm text-text-secondary data-[selected=true]:bg-elevated data-[selected=true]:text-text-primary"
