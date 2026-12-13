@@ -1,0 +1,475 @@
+{
+  "$schema_version": "1.0.0",
+  "identity": {
+    "name": "Kushal Pandey",
+    "handle": "GuyVanced",
+    "role": "AI / ML Engineer",
+    "location": "Kathmandu, Nepal (UTC+05:45)",
+    "status": "BUILDING_LOCAL_FIRST_AI",
+    "headline": "I build and deploy local-first generative AI systems, real-time streaming voice pipelines, and GPU inference infrastructure.",
+    "summary": "AI/ML engineer specializing in local LLM inference (vLLM, Ollama), low-latency STT/TTS voice pipelines, RAG, and multi-service agentic orchestration with full-stack observability on NVIDIA GPU servers.",
+    "domain": "",
+    "email": "pandeykushal017@gmail.com",
+    "resumeUrl": "/resume.pdf",
+    "links": [
+      { "id": "github", "label": "GitHub", "url": "https://github.com/GuyVanced" },
+      { "id": "linkedin", "label": "LinkedIn", "url": "https://linkedin.com/in/kushalpandey017" }
+    ]
+  },
+  "telemetry": {
+    "primaryStack": [
+      "Python",
+      "FastAPI",
+      "vLLM / Ollama",
+      "PydanticAI",
+      "faster-whisper / Kokoro",
+      "Docker + Grafana"
+    ],
+    "metrics": [
+      { "id": "systems", "label": "Local-First AI Systems", "value": "3", "unit": "production-style" },
+      { "id": "tools", "label": "Receptionist Domain Tools", "value": "6", "unit": "structured calls" },
+      { "id": "lora", "label": "LoRA Eval Accuracy", "value": "87%", "unit": "TinyLlama 1.1B" },
+      { "id": "wcgpa", "label": "CS (Hons) WCGPA", "value": "3.8/4.0", "unit": "Dean's List" }
+    ]
+  },
+  "systems": [
+    {
+      "slug": "local-voice-chatbot",
+      "code": "SYS-01",
+      "name": "Local-First AI Voice Chatbot",
+      "tagline": "Streaming voice-to-voice conversational AI serving Qwen2.5-7B with RAG, web search, and Japanese voice cloning.",
+      "year": "2026",
+      "status": "PRODUCTION",
+      "stack": ["Qwen2.5-7B", "vLLM", "Ollama", "faster-whisper", "Kokoro TTS", "ChromaDB", "SearXNG", "FastAPI", "WebSockets"],
+      "repoUrl": "",
+      "liveUrl": "",
+      "problem": "Delivering natural, low-latency conversational voice AI with fresh knowledge and private document access without relying on external cloud APIs.",
+      "solution": "Built an async FastAPI/WebSocket pipeline combining streaming faster-whisper STT, prompt-based routing across ChromaDB RAG and SearXNG search, local Qwen2.5-7B inference, and Kokoro TTS extended for Japanese voice cloning.",
+      "benchmarks": [
+        { "metric": "Served Model", "value": "Qwen2.5-7B", "baseline": "Local vLLM / Ollama" },
+        { "metric": "Speech Stack", "value": "faster-whisper + Kokoro", "baseline": "Streaming WS + JP clone" },
+        { "metric": "Knowledge Routing", "value": "ChromaDB + SearXNG", "baseline": "Prompt-routed RAG/Search" }
+      ],
+      "dag": {
+        "nodes": [
+          {
+            "id": "stt",
+            "label": "faster-whisper STT",
+            "stage": "INGEST",
+            "latencyMs": 140,
+            "summary": "Streams incoming WebSocket audio frames into low-latency partial and final transcripts.",
+            "invariant": "Non-blocking async frame ingestion over persistent WebSocket session.",
+            "codeSnippet": "segments, _ = whisper_model.transcribe(pcm_chunk, vad_filter=True)"
+          },
+          {
+            "id": "router",
+            "label": "Prompt Router + RAG",
+            "stage": "RETRIEVE",
+            "latencyMs": 85,
+            "summary": "Routes queries to internal ChromaDB vector docs or live SearXNG web augmentation.",
+            "invariant": "Context budget capped before prompt assembly to protect TTFT.",
+            "codeSnippet": "ctx = chroma.query(q) if route == 'docs' else searxng.search(q)"
+          },
+          {
+            "id": "llm",
+            "label": "Qwen2.5-7B (vLLM)",
+            "stage": "INFER",
+            "latencyMs": 220,
+            "summary": "Streams token chunks from local GPU inference with sentence-boundary buffering.",
+            "invariant": "Flushes first complete clause directly to TTS without waiting for full turn.",
+            "codeSnippet": "async for token in vllm_stream(prompt, model='Qwen2.5-7B'): yield token"
+          },
+          {
+            "id": "tts",
+            "label": "Kokoro TTS (JP Clone)",
+            "stage": "SYNTH",
+            "latencyMs": 110,
+            "summary": "Synthesizes streaming audio chunks including custom Japanese voice cloning.",
+            "invariant": "Incremental PCM chunk delivery over WebSocket for sub-second first audio.",
+            "codeSnippet": "async for audio_frame in kokoro.synthesize_stream(clause, voice=jp_ref): await ws.send_bytes(audio_frame)"
+          }
+        ],
+        "edges": [
+          { "from": "stt", "to": "router", "label": "transcript" },
+          { "from": "router", "to": "llm", "label": "grounded context" },
+          { "from": "llm", "to": "tts", "label": "streamed clauses" }
+        ]
+      },
+      "trace": {
+        "title": "Streaming Voice Turn (Illustrative Span Profile)",
+        "failureScenario": {
+          "label": "Simulate SearXNG Timeout",
+          "failedSpanId": "sp-v2",
+          "recoverySpanLabel": "Graceful fallback to ChromaDB internal RAG context"
+        },
+        "spans": [
+          { "id": "sp-v1", "name": "ws.faster_whisper.stt", "startMs": 0, "durationMs": 140, "status": "ok", "detail": "VAD endpoint detected; transcript finalized" },
+          { "id": "sp-v2", "name": "router.chroma_searxng", "startMs": 140, "durationMs": 85, "status": "ok", "detail": "Prompt route selected internal docs + web augmentation" },
+          { "id": "sp-v3", "name": "vllm.qwen25_7b.ttft", "startMs": 225, "durationMs": 220, "status": "ok", "detail": "First clause streamed to synthesis buffer" },
+          { "id": "sp-v4", "name": "kokoro.tts.first_chunk", "startMs": 445, "durationMs": 110, "status": "ok", "detail": "Streaming audio frame pushed to client socket" }
+        ]
+      }
+    },
+    {
+      "slug": "local-ai-gpu-infra",
+      "code": "SYS-02",
+      "name": "Local AI Infrastructure & GPU Observability",
+      "tagline": "Containerized NVIDIA GPU inference stack with LiteLLM proxy, Tailscale HTTPS, and Prometheus/Loki/Grafana.",
+      "year": "2026",
+      "status": "PRODUCTION",
+      "stack": ["Docker Compose", "NVIDIA GPU", "vLLM", "TEI", "LiteLLM", "Tailscale Funnel", "Prometheus", "Loki", "Grafana"],
+      "repoUrl": "",
+      "liveUrl": "",
+      "problem": "Managing multiple GPU-backed AI services (LLM, STT, embeddings, reranking) remotely with rate limiting, secure external access, and real-time health visibility.",
+      "solution": "Architected a multi-service Docker Compose stack on remote NVIDIA GPU servers fronted by LiteLLM for unified rate-limited routing, Tailscale Funnel for zero-port-forwarding HTTPS, and Prometheus, Loki, and Grafana for metrics and logs.",
+      "benchmarks": [
+        { "metric": "Gateway Layer", "value": "LiteLLM Proxy", "baseline": "Rate-limited unified API" },
+        { "metric": "Network Ingress", "value": "Tailscale Funnel", "baseline": "Secure HTTPS tunnel" },
+        { "metric": "Observability", "value": "Prometheus + Loki + Grafana", "baseline": "Full metrics & log stack" }
+      ],
+      "dag": {
+        "nodes": [
+          {
+            "id": "ingress",
+            "label": "Tailscale Funnel",
+            "stage": "INGRESS",
+            "latencyMs": 25,
+            "summary": "Exposes private GPU host endpoints over TLS without opening public firewall ports.",
+            "invariant": "Encrypted HTTPS ingress mapped strictly to gateway port.",
+            "codeSnippet": "tailscale funnel --bg https+insecure://localhost:4000"
+          },
+          {
+            "id": "proxy",
+            "label": "LiteLLM Proxy",
+            "stage": "ROUTE",
+            "latencyMs": 18,
+            "summary": "Enforces API keys, rate limits, and OpenAI-compatible routing across internal models.",
+            "invariant": "Per-key RPM/TPM quotas enforced before GPU queue admission.",
+            "codeSnippet": "model_list: [{ model_name: 'local-llm', litellm_params: { api_base: 'http://vllm:8000/v1' } }]"
+          },
+          {
+            "id": "gpu",
+            "label": "GPU Services (vLLM/STT/TEI)",
+            "stage": "COMPUTE",
+            "latencyMs": 190,
+            "summary": "Co-located vLLM, STT, and Text Embeddings Inference (embedding + reranker) containers.",
+            "invariant": "Pinned VRAM utilization caps prevent OOM contention across containers.",
+            "codeSnippet": "deploy: { resources: { reservations: { devices: [{ driver: nvidia, capabilities: [gpu] }] } } }"
+          },
+          {
+            "id": "obs",
+            "label": "Prometheus / Loki / Grafana",
+            "stage": "OBSERVE",
+            "latencyMs": 15,
+            "summary": "Scrapes GPU/vLLM metrics and aggregates structured container logs into live dashboards.",
+            "invariant": "Every inference service exposes /metrics and JSON logs to Loki.",
+            "codeSnippet": "scrape_configs: [{ job_name: 'vllm', static_configs: [{ targets: ['vllm:8000'] }] }]"
+          }
+        ],
+        "edges": [
+          { "from": "ingress", "to": "proxy", "label": "HTTPS request" },
+          { "from": "proxy", "to": "gpu", "label": "rate-limited dispatch" },
+          { "from": "gpu", "to": "obs", "label": "metrics + logs" }
+        ]
+      },
+      "trace": {
+        "title": "Proxied GPU Inference Request (Illustrative Span Profile)",
+        "failureScenario": {
+          "label": "Trigger LiteLLM Rate-Limit Spike",
+          "failedSpanId": "sp-i2",
+          "recoverySpanLabel": "Return HTTP 429 cleanly; protect GPU KV-cache & log alert in Grafana"
+        },
+        "spans": [
+          { "id": "sp-i1", "name": "tailscale.funnel.tls", "startMs": 0, "durationMs": 25, "status": "ok", "detail": "TLS terminated and forwarded to internal proxy" },
+          { "id": "sp-i2", "name": "litellm.auth_and_quota", "startMs": 25, "durationMs": 18, "status": "ok", "detail": "Client key validated within RPM/TPM budget" },
+          { "id": "sp-i3", "name": "vllm_tei.gpu_execute", "startMs": 43, "durationMs": 190, "status": "ok", "detail": "Embedding + rerank + generation executed on NVIDIA GPU" },
+          { "id": "sp-i4", "name": "prometheus_loki.emit", "startMs": 233, "durationMs": 15, "status": "ok", "detail": "Latency histogram and structured log shipped to Grafana" }
+        ]
+      }
+    },
+    {
+      "slug": "ai-reception-assistant",
+      "code": "SYS-03",
+      "name": "AI Reception & Appointments Assistant",
+      "tagline": "Voice-to-voice PydanticAI receptionist with 6 domain tools, Dijkstra indoor navigation, and live calendar booking.",
+      "year": "2026",
+      "status": "PRODUCTION",
+      "stack": ["PydanticAI", "FastAPI", "React", "WebSockets", "Dijkstra Graph", "Cal.com", "Google Calendar", "PostgreSQL", "Redis"],
+      "repoUrl": "",
+      "liveUrl": "",
+      "problem": "Front-desk visitors need real-time spoken assistance for scheduling, host lookup, notifications, and physical room directions without rigid IVR menus.",
+      "solution": "Selected PydanticAI over LangChain/LangGraph via SWOT evaluation and built a type-safe voice agent exposing six domain tools, a deterministic Dijkstra indoor pathfinder, a React WebSocket UI, and live Cal.com/Google Calendar sync.",
+      "benchmarks": [
+        { "metric": "Orchestration", "value": "PydanticAI", "baseline": "Chosen via SWOT analysis" },
+        { "metric": "Tool Surface", "value": "6 Domain Tools", "baseline": "Typed schema validation" },
+        { "metric": "Indoor Wayfinding", "value": "Dijkstra Shortest Path", "baseline": "Deterministic graph routing" }
+      ],
+      "dag": {
+        "nodes": [
+          {
+            "id": "ws-ui",
+            "label": "React WS Frontend",
+            "stage": "CLIENT",
+            "latencyMs": 35,
+            "summary": "Captures visitor voice stream and renders live navigation routes and booking confirmations.",
+            "invariant": "Bi-directional audio + structured UI event payloads over single WebSocket.",
+            "codeSnippet": "ws.onmessage = (ev) => dispatch(parseReceptionEvent(ev.data))"
+          },
+          {
+            "id": "agent",
+            "label": "PydanticAI Orchestrator",
+            "stage": "ORCHESTRATE",
+            "latencyMs": 180,
+            "summary": "Validates visitor intent and invokes typed tools for appointments, host info, and alerts.",
+            "invariant": "Strict Pydantic schemas reject malformed tool arguments before execution.",
+            "codeSnippet": "@reception_agent.tool\nasync def book_slot(ctx: RunContext[Deps], req: BookingRequest) -> SlotResult:"
+          },
+          {
+            "id": "nav",
+            "label": "Dijkstra Pathfinder",
+            "stage": "COMPUTE",
+            "latencyMs": 12,
+            "summary": "Computes shortest step-by-step indoor route between lobby and destination room.",
+            "invariant": "100% deterministic graph traversal—zero LLM spatial hallucination.",
+            "codeSnippet": "path, dist = dijkstra_shortest_path(floor_graph, start='lobby', goal=room_id)"
+          },
+          {
+            "id": "cal",
+            "label": "Cal.com / Google Cal",
+            "stage": "INTEGRATE",
+            "latencyMs": 210,
+            "summary": "Checks live host availability, books appointment slots, and triggers host notifications.",
+            "invariant": "Idempotent slot verification prior to confirming reservation.",
+            "codeSnippet": "slot = await calendar_client.reserve_slot(host_id, start_iso, visitor)"
+          }
+        ],
+        "edges": [
+          { "from": "ws-ui", "to": "agent", "label": "voice + session" },
+          { "from": "agent", "to": "nav", "label": "room navigation tool" },
+          { "from": "agent", "to": "cal", "label": "scheduling tool" }
+        ]
+      },
+      "trace": {
+        "title": "Visitor Check-in & Room Routing (Illustrative Span Profile)",
+        "failureScenario": {
+          "label": "Simulate Requested Slot Conflict",
+          "failedSpanId": "sp-r4",
+          "recoverySpanLabel": "PydanticAI tool returns next 2 open Cal.com slots for voice confirmation"
+        },
+        "spans": [
+          { "id": "sp-r1", "name": "react.ws.audio_turn", "startMs": 0, "durationMs": 35, "status": "ok", "detail": "Visitor utterance received at reception kiosk" },
+          { "id": "sp-r2", "name": "pydanticai.tool_select", "startMs": 35, "durationMs": 180, "status": "ok", "detail": "Validated BookingRequest + NavigationRequest tool calls" },
+          { "id": "sp-r3", "name": "dijkstra.indoor_route", "startMs": 215, "durationMs": 12, "status": "ok", "detail": "Computed shortest path from Lobby to Meeting Room B" },
+          { "id": "sp-r4", "name": "calcom.book_and_notify", "startMs": 227, "durationMs": 210, "status": "ok", "detail": "Appointment confirmed on Google Calendar & host notified" }
+        ]
+      }
+    },
+    {
+      "slug": "brightpath-ai",
+      "code": "SYS-04",
+      "name": "Brightpath AI — LoRA Roadmap Generator",
+      "tagline": "Fine-tuned TinyLlama 1.1B (LoRA) personalized learning path generator achieving 87% evaluation accuracy.",
+      "year": "2025",
+      "status": "CAPSTONE",
+      "stack": ["PyTorch", "TinyLlama 1.1B", "LoRA", "Python", "Prompt Engineering", "Model Evaluation"],
+      "repoUrl": "https://github.com/GuyVanced/BrightPathhAI",
+      "liveUrl": "",
+      "problem": "Small open-weight models struggle to produce structured, domain-coherent personalized learning roadmaps out of the box.",
+      "solution": "Curated a custom instruction dataset, fine-tuned TinyLlama 1.1B using LoRA adapters, and designed structured prompt templates and evaluation metrics to raise roadmap quality to 87% accuracy.",
+      "benchmarks": [
+        { "metric": "Evaluation Accuracy", "value": "87%", "baseline": "Fine-tuned TinyLlama 1.1B" },
+        { "metric": "Adaptation Method", "value": "LoRA", "baseline": "Custom roadmap dataset" }
+      ],
+      "dag": {
+        "nodes": [
+          {
+            "id": "data",
+            "label": "Custom Dataset & Prompts",
+            "stage": "PREPARE",
+            "latencyMs": 40,
+            "summary": "Structures learner goals, skill levels, and milestone schemas for supervised fine-tuning.",
+            "invariant": "Consistent JSON/outline prompt framing across train and eval splits.",
+            "codeSnippet": "sample = format_instruction(goal, level, expected_milestones)"
+          },
+          {
+            "id": "lora",
+            "label": "TinyLlama 1.1B + LoRA",
+            "stage": "TRAIN",
+            "latencyMs": 160,
+            "summary": "Parameter-efficient fine-tuning optimizing attention projections for roadmap coherence.",
+            "invariant": "Low-rank adapter weights preserve base fluency on modest GPU memory.",
+            "codeSnippet": "peft_cfg = LoraConfig(r=16, lora_alpha=32, target_modules=['q_proj', 'v_proj'])"
+          },
+          {
+            "id": "eval",
+            "label": "Evaluation Harness",
+            "stage": "EVAL",
+            "latencyMs": 55,
+            "summary": "Scores generated learning paths against rubric completeness and ordering accuracy.",
+            "invariant": "Measured 87% accuracy across custom evaluation benchmark.",
+            "codeSnippet": "accuracy = score_roadmap_predictions(preds, ground_truth) # 0.87"
+          }
+        ],
+        "edges": [
+          { "from": "data", "to": "lora", "label": "formatted dataset" },
+          { "from": "lora", "to": "eval", "label": "adapter checkpoint" }
+        ]
+      },
+      "trace": {
+        "title": "Roadmap Generation & Eval Run (Illustrative Span Profile)",
+        "failureScenario": {
+          "label": "Simulate Unstructured Output Drift",
+          "failedSpanId": "sp-b3",
+          "recoverySpanLabel": "Schema validator triggers constrained prompt retry"
+        },
+        "spans": [
+          { "id": "sp-b1", "name": "prompt.format_profile", "startMs": 0, "durationMs": 40, "status": "ok", "detail": "Encoded learner goal and prerequisite constraints" },
+          { "id": "sp-b2", "name": "tinyllama_lora.generate", "startMs": 40, "durationMs": 160, "status": "ok", "detail": "Generated staged milestones with LoRA adapter" },
+          { "id": "sp-b3", "name": "eval.rubric_score", "startMs": 200, "durationMs": 55, "status": "ok", "detail": "Passed structural & progression checks (87% benchmark)" }
+        ]
+      }
+    },
+    {
+      "slug": "fintrack-ai",
+      "code": "SYS-05",
+      "name": "Fintrack AI — Multimodal Finance Tracker",
+      "tagline": "Django personal finance platform with Gemini receipt OCR, Celery async notifications, and AI spending insights.",
+      "year": "2025",
+      "status": "LIVE",
+      "stack": ["Django", "Gemini Multimodal", "Celery", "PostgreSQL", "Python"],
+      "repoUrl": "https://github.com/GuyVanced/django-Fintrack",
+      "liveUrl": "https://fintrackapp-kushal.vercel.app/",
+      "problem": "Manual expense entry causes drop-off while raw receipt photos require reliable extraction, validation, and categorization.",
+      "solution": "Built a Django financial analytics backend integrating Gemini multimodal OCR for automated receipt parsing and categorization, paired with Celery task queues for event-driven alerts and personalized monthly AI summaries.",
+      "benchmarks": [
+        { "metric": "Receipt Ingestion", "value": "Gemini Multimodal", "baseline": "OCR + validation + category" },
+        { "metric": "Background Jobs", "value": "Celery Queues", "baseline": "Periodic & event alerts" }
+      ],
+      "dag": {
+        "nodes": [
+          {
+            "id": "ocr",
+            "label": "Gemini Receipt OCR",
+            "stage": "EXTRACT",
+            "latencyMs": 320,
+            "summary": "Extracts line items, totals, dates, and category predictions from uploaded receipts.",
+            "invariant": "Validates extracted totals and schema fields before DB persistence.",
+            "codeSnippet": "parsed = gemini_multimodal.extract_receipt(image_bytes, schema=ReceiptSchema)"
+          },
+          {
+            "id": "django",
+            "label": "Django Analytics Core",
+            "stage": "PERSIST",
+            "latencyMs": 45,
+            "summary": "Handles user auth, ledger transactions, and monthly income/expense aggregations.",
+            "invariant": "Authenticated per-user ledger isolation and validated decimal currency math.",
+            "codeSnippet": "Expense.objects.create(user=req.user, amount=parsed.total, category=parsed.category)"
+          },
+          {
+            "id": "celery",
+            "label": "Celery Async Workers",
+            "stage": "NOTIFY",
+            "latencyMs": 90,
+            "summary": "Dispatches periodic monthly AI insights and event-driven budget alert emails.",
+            "invariant": "Offloads email and summary generation off the HTTP request cycle.",
+            "codeSnippet": "send_monthly_ai_summary.delay(user_id=req.user.id)"
+          }
+        ],
+        "edges": [
+          { "from": "ocr", "to": "django", "label": "validated expense" },
+          { "from": "django", "to": "celery", "label": "async task event" }
+        ]
+      },
+      "trace": {
+        "title": "Receipt Upload to Async Summary (Illustrative Span Profile)",
+        "failureScenario": {
+          "label": "Simulate Blurry Receipt Image",
+          "failedSpanId": "sp-f1",
+          "recoverySpanLabel": "Validation flags low-confidence fields for user confirmation"
+        },
+        "spans": [
+          { "id": "sp-f1", "name": "gemini.multimodal.ocr", "startMs": 0, "durationMs": 320, "status": "ok", "detail": "Extracted merchant, amount, date, and category" },
+          { "id": "sp-f2", "name": "django.ledger.commit", "startMs": 320, "durationMs": 45, "status": "ok", "detail": "Validated transaction persisted to user ledger" },
+          { "id": "sp-f3", "name": "celery.notify.enqueue", "startMs": 365, "durationMs": 90, "status": "ok", "detail": "Queued threshold check and AI spending summary" }
+        ]
+      }
+    }
+  ],
+  "sandbox": {
+    "title": "Local Voice & GPU Inference Simulator",
+    "description": "Tune streaming STT chunking, RAG retrieval depth, and vLLM quantization to inspect modeled time-to-first-audio (TTFA), VRAM footprint, and throughput tradeoffs.",
+    "controls": [
+      { "id": "sttChunkMs", "label": "STT VAD Window", "min": 80, "max": 320, "step": 20, "default": 140, "unit": "ms" },
+      { "id": "ragTopK", "label": "ChromaDB / TEI Top-K", "min": 2, "max": 16, "step": 2, "default": 6, "unit": "chunks" },
+      { "id": "quantBits", "label": "vLLM Quantization", "min": 4, "max": 16, "step": 4, "default": 8, "unit": "-bit" }
+    ]
+  },
+  "experience": [
+    {
+      "period": "APRIL 2026 — PRESENT",
+      "role": "AI Developer (Full Time)",
+      "org": "Seinxera",
+      "location": "Kathmandu, Nepal",
+      "commitHash": "a94c2e1",
+      "highlights": [
+        "Owned end-to-end design and delivery of three local-first AI systems spanning voice pipelines, GPU infrastructure, and agentic orchestration.",
+        "Selected core AI frameworks (PydanticAI over LangChain/LangGraph via SWOT analysis) and local inference stacks (vLLM, Ollama).",
+        "Deployed containerized NVIDIA GPU services (vLLM, STT, TEI embedding/reranking) behind LiteLLM, Tailscale Funnel, and Prometheus/Loki/Grafana.",
+        "Engineered real-time streaming STT/TTS voice pipelines, RAG/search routing, and React WebSocket frontends."
+      ]
+    },
+    {
+      "period": "SEP 2025",
+      "role": "eSewa Career Climber 2025 Fellow",
+      "org": "eSewa Career Climber",
+      "location": "Kathmandu, Nepal",
+      "commitHash": "7c18b40",
+      "highlights": [
+        "Completed two-month intensive program across QA, DevOps, and AI/ML.",
+        "Built and presented Fintrack AI (Django, Gemini multimodal OCR, Celery) to stakeholders."
+      ]
+    }
+  ],
+  "skills": [
+    { "group": "Languages", "items": ["Python", "R", "SQL", "Bash"] },
+    { "group": "AI / ML", "items": ["PyTorch", "Scikit-learn", "LoRA Fine-tuning", "RAG", "PydanticAI", "LangChain", "vLLM", "Ollama", "Model Evaluation"] },
+    { "group": "Speech / Audio", "items": ["faster-whisper", "Kokoro TTS", "Silero STT", "Streaming Voice Pipelines"] },
+    { "group": "Data & Vector", "items": ["Pandas", "NumPy", "Matplotlib", "sentence-transformers", "ChromaDB"] },
+    { "group": "Web & APIs", "items": ["FastAPI (async)", "Django", "React", "WebSockets"] },
+    { "group": "Infra & Observability", "items": ["Docker", "Docker Compose", "LiteLLM", "Tailscale", "Prometheus", "Loki", "Grafana"] },
+    { "group": "Databases & Tools", "items": ["PostgreSQL", "Redis", "MySQL Workbench", "Git/GitHub", "Jupyter", "Tableau"] }
+  ],
+  "education": [
+    {
+      "institution": "Taylor's University | IIMS College",
+      "degree": "Bachelor in Computer Science (Hons) — Data Science Specialization",
+      "period": "2022 — 2026",
+      "gpa": "WCGPA: 3.8 / 4.0",
+      "honors": [
+        "Dean's List for all semesters",
+        "Academic Excellence Scholarship"
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "eSewa Career Climber 2025",
+      "date": "Sep 2025",
+      "detail": "Two-month program covering QA, DevOps, and AI/ML with end-to-end stakeholder product presentation."
+    },
+    {
+      "name": "Deep Learning Fundamentals",
+      "date": "May 2025",
+      "detail": "30-hour intensive training covering deep neural networks, backpropagation, optimization, and loss functions."
+    }
+  ],
+  "cliCommands": [
+    { "cmd": "help", "description": "List available commands and keyboard shortcuts" },
+    { "cmd": "open <slug>", "description": "Inspect system DAG (local-voice-chatbot, local-ai-gpu-infra, ai-reception-assistant, brightpath-ai, fintrack-ai)" },
+    { "cmd": "trace <slug>", "description": "Open execution trace replay for a system" },
+    { "cmd": "sandbox", "description": "Open local voice & GPU inference latency simulator" },
+    { "cmd": "hud toggle", "description": "Toggle live telemetry and wireframe inspector HUD" },
+    { "cmd": "theme toggle", "description": "Switch between Carbon Studio Dark and Drafting Paper Light" },
+    { "cmd": "copy email", "description": "Copy contact email to clipboard" }
+  ]
+}
