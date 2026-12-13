@@ -1,0 +1,58 @@
+/* Authoritative Design Tokens — Carbon Studio Dark (default) & Drafting Paper Light */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0A0B0D;
+  --bg-surface: #111317;
+  --bg-elevated: #181B21;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #F2F4F7;
+  --text-secondary: #98A2B3;
+  --text-muted: #667085;
+
+  --signal-primary: #E5A93B;
+  --signal-ok: #22C55E;
+  --signal-warn: #F59E0B;
+  --signal-err: #EF4444;
+
+  --signal-primary-tint: color-mix(in srgb, var(--signal-primary) 14%, transparent);
+  --signal-ok-tint: color-mix(in srgb, var(--signal-ok) 14%, transparent);
+  --signal-warn-tint: color-mix(in srgb, var(--signal-warn) 14%, transparent);
+  --signal-err-tint: color-mix(in srgb, var(--signal-err) 14%, transparent);
+  --wireframe-line: color-mix(in srgb, var(--signal-primary) 35%, transparent);
+
+  --font-sans: 'Geist', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #F4F3EF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #EAE8E1;
+
+  --border-subtle: rgba(17, 19, 23, 0.10);
+  --border-strong: rgba(17, 19, 23, 0.24);
+
+  --text-primary: #111317;
+  --text-secondary: #475467;
+  --text-muted: #667085;
+
+  --signal-primary: #B45309;
+  --signal-ok: #15803D;
+  --signal-warn: #B45309;
+  --signal-err: #DC2626;
+
+  --signal-primary-tint: color-mix(in srgb, var(--signal-primary) 12%, transparent);
+  --signal-ok-tint: color-mix(in srgb, var(--signal-ok) 12%, transparent);
+  --signal-warn-tint: color-mix(in srgb, var(--signal-warn) 12%, transparent);
+  --signal-err-tint: color-mix(in srgb, var(--signal-err) 12%, transparent);
+  --wireframe-line: color-mix(in srgb, var(--signal-primary) 40%, transparent);
+}

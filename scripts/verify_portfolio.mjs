@@ -9,7 +9,7 @@ fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
 const PORT = 4173;
 const URL = `http://127.0.0.1:${PORT}`;
 const viteBin = path.resolve('node_modules/vite/bin/vite.js');
-const server = spawn(process.execPath, [viteBin, 'preview', '--port', String(PORT), '--strictPort'], {
+const server = spawn(process.execPath, [viteBin, 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
   stdio: 'pipe'
 });
 

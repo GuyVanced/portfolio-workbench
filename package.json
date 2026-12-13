@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit\n",
+    "typecheck": "tsc --noEmit",
     "lint:slop": "node scripts/slop_lint.mjs",
     "verify": "npm run typecheck && npm run build && npm run lint:slop && node scripts/verify_portfolio.mjs"
   },

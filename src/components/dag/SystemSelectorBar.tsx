@@ -1,0 +1,64 @@
+import type { SystemEntry } from '../../data/types';
+
+interface SystemSelectorBarProps {
+  systems: SystemEntry[];
+  activeSlug: string;
+  onSelect: (slug: string) => void;
+}
+
+function getStatusDotClass(status: string): string {
+  if (status === 'PRODUCTION' || status === 'LIVE') {
+    return 'bg-signal-ok';
+  }
+  if (status === 'CAPSTONE') {
+    return 'bg-signal-primary';
+  }
+  return 'bg-text-muted';
+}
+
+export function SystemSelectorBar({
+  systems,
+  activeSlug,
+  onSelect,
+}: SystemSelectorBarProps) {
+  return (
+    <div
+      role="tablist"
+      aria-label="System architecture selector"
+      className="flex flex-wrap gap-2"
+    >
+      {systems.map((sys) => {
+        const isActive = sys.slug === activeSlug;
+        return (
+          <button
+            key={sys.slug}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            data-testid={`system-tab-${sys.slug}`}
+            onClick={() => onSelect(sys.slug)}
+            className={`group flex items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors active:scale-[0.98] ${
+              isActive
+                ? 'border-signal-primary bg-elevated text-text-primary'
+                : 'border-border-subtle bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${getStatusDotClass(
+                sys.status
+              )}`}
+              aria-hidden="true"
+            />
+            <span className="font-mono text-xs text-signal-primary">
+              {sys.code}
+            </span>
+            <span className="text-xs font-medium">{sys.name}</span>
+            <span className="font-mono text-[11px] text-text-muted tabular-nums">
+              {sys.year}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
